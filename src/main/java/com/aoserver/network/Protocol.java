@@ -1,13 +1,14 @@
 package com.aoserver.network;
 
-import com.aoserver.network.packets.ClientPacket;
-import com.aoserver.network.packets.ServerPacket;
+import com.aoserver.network.enums.ClientPacket;
+import com.aoserver.network.enums.ServerPacket;
 import com.aoserver.utils.Log;
 
 import java.util.Random;
 
 public class Protocol {
     private PacketBuffer incomingData, outgoingData;
+
     // for send many messages in all clients. (I don't think that's the right thing to do)
     public static PacketBuffer auxiliarBuffer = new PacketBuffer();
 
@@ -27,7 +28,6 @@ public class Protocol {
     public String prepareMessageErrorMsg(String message) {
         auxiliarBuffer.writeByte(ServerPacket.ERROR_MSG.getId());
         auxiliarBuffer.writeCp1252String(message);
-
         return auxiliarBuffer.readCp1252StringFixed(auxiliarBuffer.getLength());
     }
 
@@ -52,7 +52,6 @@ public class Protocol {
         if (p > ClientPacket.values().length) return;
         ClientPacket packet = ClientPacket.values()[p];
         Log.debug("{} # {}", packet, p);
-
 
         switch (packet) {
             case LoginExistingChar: handleLoginExistingChar(); break;

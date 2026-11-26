@@ -1,24 +1,20 @@
+
 package com.aoserver;
 
-import com.aoserver.network.PacketBuffer;
-import com.aoserver.server.ClientThread;
+import com.aoserver.network.nio.NioServer;
 import com.aoserver.server.console.Console;
 import com.aoserver.utils.Log;
 
 import java.io.IOException;
-import java.net.ServerSocket;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Scanner;
 
 public class AOServer {
-    // for test and launch options.
-    public static boolean SERVER_DEBUG = false;
-    private static ServerSocket svSocket = null;
-    private Console console;
 
-    // clients connected list (UserList in VB6)
-    public static Map<Integer, ClientThread> clients = new HashMap<>();
+    // For test and launch options.
+    public static boolean SERVER_DEBUG = false;
+
+    private static NioServer nioServer;
+    private Console console;
 
     public AOServer() {
         this.console = new Console(new Scanner(System.in));
@@ -28,7 +24,10 @@ public class AOServer {
         Log.info("===========================================================================");
         Log.info("= Argentum Online - Java Server");
         Log.info("= Version: 13.0x Alkon");
-        Log.info("= Running on {} / v{} [{}]", System.getProperty("os.name"), System.getProperty("os.version"), System.getProperty("os.arch"));
+        Log.info("= Running on {} / v{} [{}]",
+                System.getProperty("os.name"),
+                System.getProperty("os.version"),
+                System.getProperty("os.arch"));
         Log.info("= Java version: {}", System.getProperty("java.version"));
         Log.info("===========================================================================\n");
 
@@ -37,28 +36,18 @@ public class AOServer {
     }
 
     /**
-     * Initializing Socket and own console.
+     * Initializing NIO server and own console.
      */
     private void initSocket() {
+
+        nioServer = new NioServer();
+
+        console.start();
+
         try {
-            svSocket = new ServerSocket(7666);
-            Log.debug("Server socket opened in port 7666 (DEFAULT).");
-
-            var consoleThread = new Thread(this.console);
-            consoleThread.start();
-
-            while(!svSocket.isClosed()) {
-                var sv = svSocket.accept();
-                var cl = new ClientThread(sv);
-
-                clients.put(cl.getClientID(), cl);
-                cl.start();
-            }
-
+            nioServer.start();
         } catch (IOException e) {
-            if (!svSocket.isClosed()) {
-                Log.err("Server socket - {}", e.getMessage());
-            }
+            throw new RuntimeException(e);
         }
     }
 
@@ -78,14 +67,11 @@ public class AOServer {
     }
 
     /**
-     * Close server socket.
+     * Close NIO server.
      */
     public static void closeServer() {
-        try {
-            svSocket.close();
-            Log.warn("Server close and finalized!");
-        } catch (IOException e) {
-            Log.err("Failed to close the server socket - {}", e.getMessage());
+        if (nioServer != null) {
+            nioServer.close();
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.aoserver.network.packets;
+package com.aoserver.network.enums;
 
 import java.util.HashMap;
 import java.util.Map;

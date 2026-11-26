@@ -1,4 +1,4 @@
-package com.aoserver.network.packets;
+package com.aoserver.network.enums;
 
 public enum E_Messages {
     DontSeeAnything,
