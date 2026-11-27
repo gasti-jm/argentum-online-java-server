@@ -4,31 +4,46 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class INIReader {
     private String filePath;
     private BufferedReader reader;
+    private Map<String, String> options = new HashMap<>();
 
-    INIReader(String filePath) {
+    public INIReader(String filePath) {
         this.filePath = filePath;
+
+        try {
+            reader = new BufferedReader(new FileReader(filePath));
+
+            if (reader == null) {
+                throw new IOException("The file " + filePath + " could not be opened.");
+            }
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("=");
+                if (parts.length == 2) {
+                    String option = parts[0].trim();
+                    String value = parts[1].trim();
+                    options.put(option, value);
+                }
+            }
+        } catch (IOException e) {
+            Log.err("The " + filePath + " file was not found or could not be read.");;
+        } finally {
+            try {
+                if (reader != null) {
+                    reader.close();
+                }
+            } catch (IOException e) {
+                Log.err("Error closing the file {0}.", filePath);
+            }
+        }
     }
 
-//    public void load() {
-//        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-//            String line;
-//            while ((line = reader.readLine()) != null) {
-//                String[] parts = line.split("=");
-//                if (parts.length == 2) {
-//                    String option = parts[0].trim();
-//                    String value = parts[1].trim();
-//                    //load(option, value);
-//                }
-//            }
-//
-//        } catch (IOException e) {
-//            Log.err("The {} file was not found or could not be read.", filePath);
-//        }
-    //}
 
     /**
      * Escribe una opcion con su valor asociado en un objeto {@code BufferedWriter}.
@@ -43,24 +58,13 @@ public class INIReader {
         writer.newLine();
     }
 
-
-
-//    private void load(String option, String value) {
-//        switch (option) {
-//            case "Music" -> music = Boolean.parseBoolean(value);
-//            case "Sound" -> sound = Boolean.parseBoolean(value);
-//            case "ShowName" -> showName = Boolean.parseBoolean(value);
-//            case "Name" -> nick = value;
-//            case "IP" -> ipServer = value;
-//            case "PORT" -> portServer = value;
-//            case "Fullscreen" -> fullscreen = Boolean.parseBoolean(value);
-//            case "VSYNC" -> vsync = Boolean.parseBoolean(value);
-//            case "CursorGraphic" -> cursorGraphic = Boolean.parseBoolean(value);
-//            case "BreathingEffect" -> breathingEffect = Boolean.parseBoolean(value);
-//            case "Language" -> language = value;
-//            default -> Logger.warn("Unknown option ignored: {}", option);
-//        }
-//    }
-
+    /**
+     * Devuelve el valor de una opcion especifica leida desde un archivo INI, y luego la transformamos en un tipo de dato.
+     * @param option
+     * @return valor de la opcion especifica leida desde un archivo INI, o {@code null} si la opcion no existe.
+     */
+    public String getOption(String option) {
+        return options.get(option);
+    }
 
 }

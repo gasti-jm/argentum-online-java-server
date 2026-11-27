@@ -2,6 +2,7 @@
 package com.aoserver;
 
 import com.aoserver.network.nio.NioServer;
+import com.aoserver.server.Motd;
 import com.aoserver.server.console.Console;
 import com.aoserver.utils.Log;
 
@@ -9,12 +10,11 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class AOServer {
-
     // For test and launch options.
     public static boolean SERVER_DEBUG = false;
-
     private static NioServer nioServer;
     private Console console;
+    public static final Motd serverMotd = Motd.INSTANCE;
 
     public AOServer() {
         this.console = new Console(new Scanner(System.in));
@@ -39,9 +39,7 @@ public class AOServer {
      * Initializing NIO server and own console.
      */
     private void initSocket() {
-
         nioServer = new NioServer();
-
         console.start();
 
         try {
@@ -56,14 +54,13 @@ public class AOServer {
      */
     private void initComponents() {
         Log.info("Initializing data server...");
+
+        Log.info("Loading MOTD...");
+        serverMotd.loadMotd();
     }
 
     public void setConsole(Console console) {
         this.console = console;
-    }
-
-    public Console getConsole() {
-        return console;
     }
 
     /**

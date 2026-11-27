@@ -11,9 +11,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class NioServer implements Runnable {
-
     private static final int PORT = 7666;
-
     private ServerSocketChannel serverChannel;
     private Selector selector;
 
@@ -23,7 +21,6 @@ public class NioServer implements Runnable {
     private volatile boolean running;
 
     public void start() throws IOException {
-
         selector = Selector.open();
 
         serverChannel = ServerSocketChannel.open();
@@ -38,7 +35,7 @@ public class NioServer implements Runnable {
 
         running = true;
 
-        Log.info("NIO Server started on port {}", PORT);
+        Log.info("Server started on port {}", PORT);
 
         run();
     }
@@ -47,7 +44,6 @@ public class NioServer implements Runnable {
     public void run()  {
         try {
             while (running) {
-
                 selector.select();
 
                 if (!running) {
@@ -58,7 +54,6 @@ public class NioServer implements Runnable {
                         selector.selectedKeys().iterator();
 
                 while (iterator.hasNext()) {
-
                     SelectionKey key = iterator.next();
                     iterator.remove();
 
@@ -88,7 +83,9 @@ public class NioServer implements Runnable {
                             disconnectClient(client);
                         }
                     }
+
                 }
+
             }
 
         } catch (IOException e) {
@@ -99,8 +96,7 @@ public class NioServer implements Runnable {
     }
 
     private void shutdown() {
-
-        Log.warn("Shutting down NIO server...");
+        Log.warn("Shutting down server...");
 
         for (NioClient client : new ArrayList<>(clients.values())) {
             disconnectClient(client);
@@ -116,10 +112,10 @@ public class NioServer implements Runnable {
             }
 
         } catch (IOException e) {
-            Log.err("Error closing NIO server: {}", e.getMessage());
+            Log.err("Error closing AO server: {}", e.getMessage());
         }
 
-        Log.info("NIO Server closed.");
+        Log.info("AO Server closed.");
     }
 
     private void acceptConnection() throws IOException {
@@ -145,7 +141,7 @@ public class NioServer implements Runnable {
 
         clients.put(id, client);
 
-        Log.info("Cliente conectado. ID: {}", id);
+        Log.info("Client connected. ID: {}", id);
     }
 
     public void close() {
@@ -162,7 +158,6 @@ public class NioServer implements Runnable {
         // Evita liberar dos veces el mismo ID.
         if (clients.remove(id, client)) {
             idManager.release(id);
-
             client.disconnect();
         }
     }

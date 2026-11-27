@@ -14,7 +14,6 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 
 public class NioClient {
-
     private final int id;
     private final SocketChannel channel;
     private final Protocol protocol;
@@ -87,11 +86,8 @@ public class NioClient {
     }
 
     public void write() throws IOException {
-
         while (!writeQueue.isEmpty()) {
-
             ByteBuffer buffer = writeQueue.peek();
-
             channel.write(buffer);
 
             // Si todavía quedan bytes, esperar al próximo evento OP_WRITE.
@@ -107,13 +103,11 @@ public class NioClient {
     }
 
     public void disconnect() {
-
         if (!connected) {
             return;
         }
 
         connected = false;
-
         Log.debug("Client #{} disconnected.", id);
 
         if (key != null) {
